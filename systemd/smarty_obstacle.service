@@ -1,0 +1,14 @@
+[Unit]
+Description=ROS2 Service 2 - test_obstacle
+After=smarty_hardware.service
+Requires=smarty_hardware.service
+
+[Service]
+Type=simple
+User=@USER@
+ExecStartPre=/bin/sleep 1
+ExecStart=/bin/zsh -c "source @WORKSPACE@/scripts/source_env.zsh && ros2 launch state_machine test_obstacle.launch.py"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=ROS2 Service 1 - hardware
+After=network.target
+
+[Service]
+Type=simple
+User=@USER@
+ExecStart=/bin/zsh -c "source @WORKSPACE@/scripts/source_env.zsh && ros2 launch state_machine hardware.launch.py"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=ROS2 Service 3 - lane_detection_ai
+After=smarty_obstacle.service
+Requires=smarty_obstacle.service
+
+[Service]
+Type=simple
+User=@USER@
+ExecStartPre=/bin/sleep 1
+ExecStart=/bin/zsh -c "source @WORKSPACE@/scripts/source_env.zsh && ros2 launch lane_detection_ai lane_detection_ai.launch.py"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

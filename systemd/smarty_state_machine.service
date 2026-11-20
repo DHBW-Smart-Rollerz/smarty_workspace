@@ -1,0 +1,14 @@
+[Unit]
+Description=ROS2 Service 4 - state_machine
+After=smarty_lane_detection.service
+Requires=smarty_lane_detection.service
+
+[Service]
+Type=simple
+User=@USER@
+ExecStartPre=/bin/sleep 1
+ExecStart=/bin/zsh -c "source @WORKSPACE@/scripts/source_env.zsh && ros2 launch state_machine state_machine.launch.py test_mode:=0b00 debug:=True"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
