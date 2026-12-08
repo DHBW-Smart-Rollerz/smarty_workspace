@@ -1,7 +1,9 @@
 name: Lint Reusable
 
 # Checks the Python code with ruff (lint + format) and the C/C++ code with ament_uncrustify,
-# using the ruff.toml and ruff version of the smarty_workspace. The number of findings is
+# using the ruff.toml and ruff version of the smarty_workspace. A package can adjust the rules
+# with its own ruff.toml that extends the workspace one (extend = "../../ruff.toml", the same
+# relative path as in a local workspace, where packages live in src/<pkg>). The number of findings is
 # uploaded as artifact "lint-result" (read by the dashboard of the organization profile).
 
 on:
@@ -32,6 +34,9 @@ jobs:
     - name: 📄 Use workspace ruff.toml
       run: |
         cp .smarty_workspace/ruff.toml /tmp/ruff.toml
+        # Also place it two levels above the checkout, so that extend = "../../ruff.toml"
+        # in a package ruff.toml resolves the same way as in a local workspace.
+        cp .smarty_workspace/ruff.toml "$GITHUB_WORKSPACE/../../ruff.toml"
         rm -rf .smarty_workspace
 
     - name: 🔍 Lint
@@ -39,19 +44,25 @@ jobs:
       run: |
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
         RUFF="/tmp/venv/bin/ruff"
+        if [ -f ruff.toml ]; then
+          echo "Using the package ruff.toml"
+          RUFF_CONFIG=()
+        else
+          RUFF_CONFIG=(--config /tmp/ruff.toml)
+        fi
         PYTHON_FILES=$(git ls-files '*.py' | wc -l)
         CPP_FILES=$(git ls-files '*.c' '*.cpp' '*.h' '*.hpp' | wc -l)
 
         echo "::group::ruff check"
-        $RUFF check --config /tmp/ruff.toml --exit-zero . || true
+        $RUFF check "${RUFF_CONFIG[@]}" --exit-zero . || true
         echo "::endgroup::"
-        RUFF_CHECK=$($RUFF check --config /tmp/ruff.toml --exit-zero --output-format json . 2>/dev/null | jq length)
+        RUFF_CHECK=$($RUFF check "${RUFF_CONFIG[@]}" --exit-zero --output-format json . 2>/dev/null | jq length)
         RUFF_CHECK=${RUFF_CHECK:-0}
 
         echo "::group::ruff format"
-        $RUFF format --config /tmp/ruff.toml --check --diff . || true
+        $RUFF format "${RUFF_CONFIG[@]}" --check --diff . || true
         echo "::endgroup::"
-        RUFF_FORMAT=$($RUFF format --config /tmp/ruff.toml --check --output-format json . 2>/dev/null | jq length) || true
+        RUFF_FORMAT=$($RUFF format "${RUFF_CONFIG[@]}" --check --output-format json . 2>/dev/null | jq length) || true
         RUFF_FORMAT=${RUFF_FORMAT:-0}
 
         echo "::group::ament_uncrustify"
