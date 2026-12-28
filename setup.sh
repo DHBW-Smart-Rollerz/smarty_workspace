@@ -56,10 +56,10 @@ fi
 echo "Installing Python tools into $VIRTUAL_ENV"
 pip install -r "$WORKSPACE_DIR/requirements.txt"
 
-sudo apt update
-sudo rosdep init || echo "rosdep is already initilized. The above error can be ignored."
-rosdep update --rosdistro=$ROS_DISTRO
-rosdep install --from-paths "$WORKSPACE_DIR/src" --ignore-src -y --rosdistro=$ROS_DISTRO
+# System dependencies (uses sudo only if something is missing). Without sudo
+# rights the Python setup below still runs, the missing packages are listed.
+"$WORKSPACE_DIR/scripts/install_dependencies.sh" \
+    || echo "WARNING: system dependencies are missing (see above), continuing with the Python setup."
 
 # Setup pre-commit hooks
 echo "Setting up pre-commit hooks"
