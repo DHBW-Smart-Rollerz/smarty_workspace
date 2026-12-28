@@ -7,14 +7,14 @@ if [ ! -f ".vscode/extensions.json" ]; then
   exit 1
 fi
 
-# Check if jq is installed
-if ! command -v jq &> /dev/null; then
-  echo "jq is not installed. Please install jq to parse JSON files."
-  exit 1
+# Without VS Code (e.g. on a server over plain SSH) there is nothing to install
+if ! command -v code &> /dev/null; then
+  echo "VS Code ('code') not found, skipping the recommended extensions."
+  exit 0
 fi
 
 # Read the recommended extensions from the extensions.json file
-recommended_extensions=$(jq -r '.recommendations[]' .vscode/extensions.json)
+recommended_extensions=$(python3 -c 'import json; print("\n".join(json.load(open(".vscode/extensions.json"))["recommendations"]))')
 
 # Install each recommended extension
 for extension in $recommended_extensions; do
